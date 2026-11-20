@@ -2,11 +2,11 @@
 <img width="888" height="1408" alt="20260802_22h32m55s_grim" src="https://github.com/user-attachments/assets/89ea3c85-180c-4086-a7f3-6a11d81c0dea" />
 
 # fmpc - Fast MPC Browser
-A minimalist, high-performance TUI browser for MPD using `fzf` and `ueberzugpp`.
+A terminal browser for MPD with fuzzy search and album art.
 
 ## Features
-* **Cover Art Rendering**: Supports high-performance image rendering (including **Sixel** out of the box).
-* **Flexible Layouts**: Supports "Right" or "Bottom" preview modes with custom centering.
+* **Cover Art**: Native previews in Kitty, with Sixel and other outputs available through `ueberzugpp`.
+* **Flexible Layouts**: Show covers on the right or at the bottom. Kitty centers the cover in either layout.
 * **Instant Filtering**: Uses `fzf` for super fast library searching.
 * **Batch Selection**: Select multiple tracks or folders with `TAB` to queue them.
 * **Synchronization**: Auto-selects the currently playing song on startup & supports follow-focus mode.
@@ -18,8 +18,9 @@ A minimalist, high-performance TUI browser for MPD using `fzf` and `ueberzugpp`.
 | `mpd` | Music daemon — manages playback and your library |
 | `mpc` | CLI client used internally to control MPD |
 | `fzf` | Fuzzy finder powering the search and browser UI |
-| `ueberzugpp` | Renders album art in the terminal (supports sixel, kitty, iterm2, etc.) |
-| `ffmpeg` | Extracts embedded cover art and queries dimensions (`ffprobe`) |
+| Kitty (`kitten icat`) | Default cover preview |
+| `ueberzugpp` | Only needed for Sixel, iTerm2, X11, Wayland, or Chafa output |
+| `ffmpeg` | Extracts embedded cover art. The bottom layout with `ueberzugpp` also uses `ffprobe`. |
 | Nerd Fonts | Required for icons in the UI |
 
 ## Installation
@@ -40,26 +41,21 @@ bash install.sh
 3. Configure fmpc by creating `~/.config/fmpc/config`:
 ```bash
 # vim: set ft=bash:
-export MUSIC_DIR="/path/to/your/music"       # defaults to your mpd.conf music_directory
+export MUSIC_DIR="/path/to/your/music"       # use the same directory as MPD
 export PREVIEW_POS="right"                   # right|bottom
 export PREVIEW_SIZE="50%"
 
-# --- Optional Advanced Image Tuning ---
-
-# Image rendering protocol (sixel, kitty, iterm2, x11, wayland, chafa)
-export UB_OUTPUT="sixel"                     # defaults to sixel
-
-# Custom offsets for bottom layout (PREVIEW_POS="bottom")
-# export BOTTOM_OFFSET_Y="0"                 # push image down from top (rows)
-# export BOTTOM_H_ADJUST="0"                 # shrink image height to fit (rows)
-# export BOTTOM_MANUAL_ADJUST="2"            # nudge right to center the image (columns)
-
-# Custom offsets for right layout (PREVIEW_POS="right")
-# export RIGHT_OFFSET_Y="0"                  # push image down from top (rows)
-# export RIGHT_H_ADJUST="0"                  # shrink image height to fit (rows)
+# Kitty is the default.
+# export UB_OUTPUT="sixel"                    # sixel|iterm2|x11|wayland|chafa
 ```
 
-> **Note:** Never edit the scripts directly for configuration — use the config file above so your settings are preserved across updates and reinstalls.
+Run fmpc in Kitty for native previews. Leave `UB_OUTPUT` unset or set it to
+`kitty`. If you use another output, install `ueberzugpp` and set `UB_OUTPUT`
+to match.
+
+The optional offsets (`BOTTOM_OFFSET_Y`, `BOTTOM_H_ADJUST`,
+`BOTTOM_MANUAL_ADJUST`, `RIGHT_OFFSET_Y`, and `RIGHT_H_ADJUST`) only apply
+to `ueberzugpp` previews.
 
 ## Usage
 
