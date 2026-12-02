@@ -1,8 +1,13 @@
-<img width="1710" height="988" alt="20260802_22h26m45s_grim" src="https://github.com/user-attachments/assets/1db58832-c4ec-4d94-a790-40de4782d4f2" />
-<img width="888" height="1408" alt="20260802_22h32m55s_grim" src="https://github.com/user-attachments/assets/89ea3c85-180c-4086-a7f3-6a11d81c0dea" />
+<p align="center">
+  <img src="screenshots/icon.webp" width="96" alt="fmpc icon" />
+</p>
 
 # fmpc - Fast MPC Browser
 A terminal browser for MPD with fuzzy search and album art.
+
+![fmpc with album art on the right](screenshots/02.webp)
+
+![fmpc with album art at the bottom](screenshots/01.webp)
 
 ## Features
 * **Cover Art**: Native previews in Kitty, with Sixel and other outputs available through `ueberzugpp`.
