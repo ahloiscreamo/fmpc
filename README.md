@@ -2,8 +2,8 @@
   <img src="screenshots/icon.webp" width="96" alt="fmpc icon" />
 </p>
 
-# fmpc - Fast MPC Browser
-A terminal browser for MPD with fuzzy search and album art.
+<h1 align="center">fmpc - Fast MPC Browser</h1>
+<p align="center">A terminal browser for MPD with fuzzy search and album art.</p>
 
 ![fmpc with album art on the right](screenshots/02.webp)
 
