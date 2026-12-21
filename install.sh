@@ -25,7 +25,13 @@ for bin in "${BINS[@]}"; do
     else
         cp --remove-destination "$SCRIPT_DIR/$bin" "$target"
     fi
-    chmod +x "$SCRIPT_DIR/$bin"
+    chmod +x "$target"
 done
+
+config="$HOME/.config/fmpc/config"
+if [[ ! -e "$config" && ! -L "$config" ]]; then
+    mkdir -p "$HOME/.config/fmpc"
+    cp -n "$SCRIPT_DIR/config.example" "$config"
+fi
 
 echo "Done! Installed to \"$INSTALL_DIR\". Make sure it is in your PATH."

@@ -43,7 +43,7 @@ bash install.sh
 > **Note:** A custom install location can be passed as an argument: `bash install.sh /custom/path`.
 > For contributors, `--dev` installs via symlinks so edits to the repo take effect immediately.
 
-3. Optionally copy the [example config](config.example) to `~/.config/fmpc/config` and edit it to suit your setup.
+The installer copies [config.example](config.example) to `~/.config/fmpc/config` on first install. It leaves existing configs untouched.
 
 fmpc looks for `music_directory` in `~/.config/mpd/mpd.conf` (or
 `$XDG_CONFIG_HOME/mpd/mpd.conf`), then `~/.mpdconf` and `/etc/mpd.conf`.
