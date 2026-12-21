@@ -79,7 +79,24 @@ fi
 CONFIG_FILE="$HOME/.config/fmpc/config"
 [[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
 
-export MUSIC_DIR="${MUSIC_DIR:-/mnt/Kingston/Music}"
+mpd_music_dir() {
+    local conf line
+    local pattern='^[[:space:]]*music_directory[[:space:]]+("([^"]+)"|([^[:space:]#]+))'
+    for conf in "${XDG_CONFIG_HOME:-$HOME/.config}/mpd/mpd.conf" "$HOME/.mpdconf" /etc/mpd.conf; do
+        [[ -r "$conf" ]] || continue
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            if [[ "$line" =~ $pattern ]]; then
+                printf '%s\n' "${BASH_REMATCH[2]:-${BASH_REMATCH[3]}}"
+                return
+            fi
+        done < "$conf"
+    done
+}
+
+# Pass the path to fzf so each preview doesn't have to read mpd.conf.
+[[ -n "$MUSIC_DIR" ]] || MUSIC_DIR=$(mpd_music_dir)
+[[ "$MUSIC_DIR" == "~/"* ]] && MUSIC_DIR="$HOME/${MUSIC_DIR:2}"
+export MUSIC_DIR="${MUSIC_DIR:-$HOME/Music}"
 UB_OUTPUT="${UB_OUTPUT:-kitty}"
 FIFO_PIPE="/tmp/fmpc_fifo"
 UB_PID_FILE="/tmp/fmpc_ub.pid"
@@ -100,17 +117,37 @@ if [[ "$1" == "--preview" ]]; then
     FILE="$2"
     FULL_PATH="$MUSIC_DIR/$FILE"
     ALBUM_DIR=$(dirname "$FILE")
-    ALBUM_HASH=$(echo "$ALBUM_DIR" | md5sum | cut -d' ' -f1)
-    ALBUM_COVER="$CACHE_DIR/${ALBUM_HASH}.jpg"
+    ALBUM_COVER=
+    declare -A covers
+    for image in "$MUSIC_DIR/$ALBUM_DIR"/*.*; do
+        name=${image##*/}
+        case ${name,,} in
+            cover.*|folder.*|front.*|album.*) ;;
+            *) continue ;;
+        esac
+        [[ -f "$image" && -r "$image" && -s "$image" ]] || continue
+        covers[${name,,}]="$image"
+    done
+    for name in {cover,folder,front,album}.{jpg,jpeg,png,webp}; do
+        ALBUM_COVER=${covers[$name]}
+        [[ -n "$ALBUM_COVER" ]] && break
+    done
 
-    mkdir -p "$CACHE_DIR"
+    if [[ -z "$ALBUM_COVER" ]]; then
+        ALBUM_HASH=$(echo "$ALBUM_DIR" | md5sum | cut -d' ' -f1)
+        ALBUM_COVER="$CACHE_DIR/${ALBUM_HASH}.jpg"
+        if [[ ! -s "$ALBUM_COVER" ]]; then
+            [[ -r "$FULL_PATH" ]] || exit 0
+            mkdir -p "$CACHE_DIR" || exit 1
 
-    # grab cover art if missing
-    if [[ ! -f "$ALBUM_COVER" ]]; then
-        timeout 2s ffmpeg -i "$FULL_PATH" -an -vframes 1 -q:v 2 "$ALBUM_COVER" -y >/dev/null 2>&1
+            # Scrolling can interrupt ffmpeg halfway through a cover.
+            tmp=$(mktemp "$CACHE_DIR/${ALBUM_HASH}.XXXXXX.jpg") || exit 1
+            trap 'rm -f -- "$tmp"' EXIT
+            timeout 2s ffmpeg -nostdin -i "$FULL_PATH" -an -vframes 1 -q:v 2 "$tmp" -y >/dev/null 2>&1 || exit 0
+            [[ -s "$tmp" ]] || exit 0
+            mv -f -- "$tmp" "$ALBUM_COVER" || exit 1
+        fi
     fi
-
-    [[ -f "$ALBUM_COVER" ]] || exit 0
 
     if [[ "$UB_OUTPUT" == "kitty" ]]; then
         [[ -n "$FZF_PREVIEW_COLUMNS" && -n "$FZF_PREVIEW_LINES" ]] || exit 0
@@ -163,6 +200,8 @@ if [[ "$1" == "--preview" ]]; then
         fi
 
         printf '{"action": "remove", "identifier": "fmpc-preview"}\n' > "$FIFO_PIPE"
+        ALBUM_COVER=${ALBUM_COVER//\\/\\\\}
+        ALBUM_COVER=${ALBUM_COVER//\"/\\\"}
         printf '{"action": "add", "identifier": "fmpc-preview", "x": %d, "y": %d, "width": %d, "height": %d, "scaler": "fit_contain", "path": "%s"}\n' \
             "$IMG_X" "$OFFSET_Y" "$IMG_W" "$IMG_H" "$ALBUM_COVER" > "$FIFO_PIPE"
     fi

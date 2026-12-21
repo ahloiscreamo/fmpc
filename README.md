@@ -43,16 +43,22 @@ bash install.sh
 > **Note:** A custom install location can be passed as an argument: `bash install.sh /custom/path`.
 > For contributors, `--dev` installs via symlinks so edits to the repo take effect immediately.
 
-3. Configure fmpc by creating `~/.config/fmpc/config`:
-```bash
-# vim: set ft=bash:
-export MUSIC_DIR="/path/to/your/music"       # use the same directory as MPD
-export PREVIEW_POS="right"                   # right|bottom
-export PREVIEW_SIZE="50%"
+3. Optionally copy the [example config](config.example) to `~/.config/fmpc/config` and edit it to suit your setup.
 
-# Kitty is the default.
-# export UB_OUTPUT="sixel"                    # sixel|iterm2|x11|wayland|chafa
-```
+fmpc looks for `music_directory` in `~/.config/mpd/mpd.conf` (or
+`$XDG_CONFIG_HOME/mpd/mpd.conf`), then `~/.mpdconf` and `/etc/mpd.conf`.
+It falls back to `~/Music`. If your music is elsewhere, uncomment and set
+`MUSIC_DIR` in the config.
+
+### Cover art
+
+fmpc checks the track's directory for `cover`, `folder`, `front` and `album`,
+in that order. It accepts `.jpg`, `.jpeg`, `.png` and `.webp` in any combination
+of uppercase and lowercase, so both `cover.jpg` and `Folder.PNG` work.
+
+If there's no matching file, fmpc uses the cached cover for that directory
+or extracts embedded artwork with FFmpeg. Adding a cover file takes effect
+on the next preview without clearing the cache.
 
 Run fmpc in Kitty for native previews. Leave `UB_OUTPUT` unset or set it to
 `kitty`. If you use another output, install `ueberzugpp` and set `UB_OUTPUT`

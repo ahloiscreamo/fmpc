@@ -1,0 +1,18 @@
+# vim: set ft=bash:
+# Uncomment if fmpc can't find your MPD music directory.
+# export MUSIC_DIR="/path/to/your/music"
+export PREVIEW_POS="bottom"                   # right|bottom
+export PREVIEW_SIZE="50%"
+
+# Kitty is built in. Other outputs use ueberzugpp.
+# export UB_OUTPUT="sixel"                    # sixel|iterm2|x11|wayland|chafa
+
+# These offsets only apply to ueberzugpp.
+# Custom offsets for bottom layout (PREVIEW_POS="bottom")
+# export BOTTOM_OFFSET_Y="0"                 # push image down from top (rows)
+# export BOTTOM_H_ADJUST="0"                 # shrink image height to fit (rows)
+# export BOTTOM_MANUAL_ADJUST="2"            # nudge right to center the image (columns)
+
+# Custom offsets for right layout (PREVIEW_POS="right")
+# export RIGHT_OFFSET_Y="0"                  # push image down from top (rows)
+# export RIGHT_H_ADJUST="0"                  # shrink image height to fit (rows)
